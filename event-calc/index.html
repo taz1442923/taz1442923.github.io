@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>イベント精算ツール - System UI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        glass: 'rgba(255, 255, 255, 0.05)',
+                        glassHover: 'rgba(255, 255, 255, 0.15)',
+                        glassActive: 'rgba(6, 182, 212, 0.2)',
+                        accent: '#06b6d4',
+                        success: '#34d399',
+                        warning: '#fbbf24',
+                        danger: '#f87171',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+            color: #f8fafc;
+            min-height: 100vh;
+        }
+        .glass-panel {
+            background: var(--glass);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        }
+        .btn-active:active { transform: scale(0.98); }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="font-sans antialiased flex flex-col items-center py-6 md:py-12 px-4 overflow-y-auto no-scrollbar">
+
+    <div class="w-full max-w-md flex flex-col gap-6">
+        
+        <header class="glass-panel rounded-2xl p-6 text-center relative overflow-hidden shrink-0">
+            <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-cyan-400 to-transparent"></div>
+            <h1 class="font-bold text-xl tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500 uppercase">
+                SETTLEMENT <span class="text-white">CHECKER</span>
+            </h1>
+            <p class="text-[10px] text-cyan-200/70 mt-1 tracking-widest uppercase">イベント終了・売上精算機</p>
+        </header>
+
+        <main class="glass-panel rounded-2xl p-5 flex flex-col gap-4 shrink-0">
+            <h2 class="text-xs font-bold tracking-widest text-cyan-400 mb-1">>> CASH STATUS (現金確認)</h2>
+            
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-[10px] font-bold tracking-widest text-gray-400 mb-1">釣銭準備金 (朝)</label>
+                    <div class="relative">
+                        <input type="text" id="initialCash" inputmode="numeric" placeholder="例: 10000"
+                            class="w-full bg-white/5 border border-white/20 rounded-lg px-3 py-2 text-lg font-bold text-white text-right focus:outline-none focus:border-cyan-400 transition-colors"
+                            oninput="formatNumber(this)">
+                        <span class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 text-xs pointer-events-none pr-16">円</span>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[10px] font-bold tracking-widest text-cyan-300 mb-1">現在の全手持ち金</label>
+                    <div class="relative">
+                        <input type="text" id="finalCash" inputmode="numeric" placeholder="例: 35000"
+                            class="w-full bg-white/5 border border-cyan-500/50 rounded-lg px-3 py-2 text-lg font-bold text-white text-right focus:outline-none focus:border-cyan-400 transition-colors shadow-[0_0_10px_rgba(6,182,212,0.1)]"
+                            oninput="formatNumber(this)">
+                        <span class="absolute right-3 top-1/2 -translate-y-1/2 text-cyan-500/50 text-xs pointer-events-none pr-16">円</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <main class="glass-panel rounded-2xl p-5 flex flex-col gap-3 shrink-0">
+            <div class="flex justify-between items-end mb-1">
+                <h2 class="text-xs font-bold tracking-widest text-cyan-400">>> INVENTORY (在庫入力)</h2>
+                <span class="text-[9px] text-gray-500 tracking-widest">※レジの設定を自動同期</span>
+            </div>
+
+            <div id="inventoryContainer" class="flex flex-col gap-3">
+                </div>
+
+            <button onclick="calculateSettlement()" class="w-full mt-3 bg-cyan-600/80 hover:bg-cyan-500 border border-cyan-400 text-white font-bold py-4 rounded-xl btn-active tracking-widest text-sm transition-colors shadow-[0_0_15px_rgba(6,182,212,0.4)] uppercase">
+                EXECUTE CHECK (違算チェック)
+            </button>
+        </main>
+
+        <section id="resultSection" class="hidden glass-panel rounded-2xl p-6 flex flex-col gap-4 border-cyan-500/30 shrink-0 mb-8 transition-all duration-500">
+            <h2 class="text-xs font-bold tracking-widest text-cyan-400 text-center mb-1">>> SYSTEM REPORT</h2>
+            
+            <div class="space-y-3 bg-black/20 p-4 rounded-xl border border-white/5">
+                <div class="flex justify-between items-center text-sm">
+                    <span class="text-gray-400 tracking-wider">在庫からの「理論上の売上」</span>
+                    <span id="resExpectedSales" class="font-bold text-white">0 円</span>
+                </div>
+                <div class="flex justify-between items-center text-sm">
+                    <span class="text-gray-400 tracking-wider">現金からの「実際の売上」</span>
+                    <span id="resActualSales" class="font-bold text-white">0 円</span>
+                </div>
+            </div>
+
+            <div id="varianceBox" class="bg-white/5 border border-white/10 rounded-xl p-5 text-center relative overflow-hidden transition-colors duration-500">
+                <div id="varianceBar" class="absolute top-0 left-0 w-full h-1 bg-gray-500"></div>
+                <span class="block text-xs font-bold tracking-widest text-gray-300 mb-1" id="varianceTitle">誤差 (違算)</span>
+                <div class="flex items-baseline justify-center gap-1">
+                    <span id="resVariance" class="text-4xl font-extrabold text-white tracking-tight">0</span>
+                    <span class="text-sm font-bold opacity-70 ml-1">円</span>
+                </div>
+            </div>
+
+            <div id="statusMessage" class="mt-1 p-3 rounded-lg border flex items-start gap-2 text-xs leading-relaxed transition-colors duration-500">
+                </div>
+        </section>
+
+        <div class="text-center pb-8 shrink-0">
+            <a href="../index.html" class="text-xs text-cyan-400/50 hover:text-cyan-400 tracking-widest transition-colors font-bold"><< BACK TO PORTAL</a>
+        </div>
+    </div>
+
+    <script>
+        function formatNumber(input) {
+            let value = input.value.replace(/[^0-9]/g, '');
+            if (value === '') { input.value = ''; return; }
+            input.value = parseInt(value, 10).toLocaleString('ja-JP');
+        }
+
+        // 1초 레지스터(POS)와 동일한 LocalStorage Key 사용
+        const defaultItems = [
+            { name: "新刊セット", price: 1000 },
+            { name: "既刊", price: 500 },
+            { name: "アクスタ", price: 800 }
+        ];
+        let items = JSON.parse(localStorage.getItem('doujin_items_v2')) || defaultItems;
+
+        // Initialize Inventory Rows
+        window.onload = function() {
+            const container = document.getElementById('inventoryContainer');
+            if(items.length === 0) {
+                container.innerHTML = '<div class="text-center text-gray-500 text-xs py-4">設定された商品がありません。</div>';
+                return;
+            }
+
+            items.forEach((item, index) => {
+                const row = document.createElement('div');
+                row.className = "flex items-center justify-between bg-black/20 p-3 rounded-lg border border-white/5";
+                row.innerHTML = `
+                    <div class="flex-1 min-w-0 pr-2">
+                        <div class="text-sm font-bold text-white truncate">${item.name}</div>
+                        <div class="text-[10px] text-cyan-400/70 tracking-widest">${item.price.toLocaleString('ja-JP')} 円</div>
+                    </div>
+                    <div class="flex gap-2">
+                        <div class="w-16">
+                            <input type="number" id="brought_${index}" min="0" placeholder="持込" class="w-full bg-white/5 border border-white/20 rounded p-1.5 text-center text-sm text-white focus:outline-none focus:border-cyan-400 placeholder-gray-600">
+                        </div>
+                        <div class="text-gray-500 flex items-center text-xs">-</div>
+                        <div class="w-16">
+                            <input type="number" id="remain_${index}" min="0" placeholder="残部" class="w-full bg-white/5 border border-white/20 rounded p-1.5 text-center text-sm text-white focus:outline-none focus:border-cyan-400 placeholder-gray-600">
+                        </div>
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+        };
+
+        function calculateSettlement() {
+            // Cash Check
+            const initialCash = parseInt(document.getElementById('initialCash').value.replace(/,/g, ''), 10) || 0;
+            const finalCash = parseInt(document.getElementById('finalCash').value.replace(/,/g, ''), 10);
+            
+            if (isNaN(finalCash)) {
+                alert('ERROR: 現在の全手持ち金を入力してください。');
+                return;
+            }
+
+            let expectedSales = 0;
+            let hasError = false;
+
+            // Inventory Check
+            items.forEach((item, index) => {
+                const brought = parseInt(document.getElementById(`brought_${index}`).value, 10);
+                const remain = parseInt(document.getElementById(`remain_${index}`).value, 10);
+
+                if (!isNaN(brought) && !isNaN(remain)) {
+                    if (remain > brought) {
+                        alert(`ERROR: 「${item.name}」の残部が持ち込み数を上回っています。`);
+                        hasError = true;
+                    } else {
+                        const sold = brought - remain;
+                        expectedSales += sold * item.price;
+                    }
+                } else if (!isNaN(brought) || !isNaN(remain)) {
+                    // 하나만 입력된 경우 경고
+                    alert(`ERROR: 「${item.name}」の入力が片方しかありません。`);
+                    hasError = true;
+                }
+            });
+
+            if (hasError) return;
+
+            const actualSales = finalCash - initialCash;
+            const variance = actualSales - expectedSales;
+
+            // Update UI
+            document.getElementById('resExpectedSales').innerText = expectedSales.toLocaleString('ja-JP') + ' 円';
+            document.getElementById('resActualSales').innerText = actualSales.toLocaleString('ja-JP') + ' 円';
+            
+            const varianceEl = document.getElementById('resVariance');
+            const varianceBox = document.getElementById('varianceBox');
+            const varianceBar = document.getElementById('varianceBar');
+            const statusBox = document.getElementById('statusMessage');
+
+            varianceEl.innerText = (variance > 0 ? '+' : '') + variance.toLocaleString('ja-JP');
+
+            // Logic for Variance
+            if (variance === 0) {
+                // Perfect Match
+                varianceBox.className = "bg-emerald-900/20 border border-emerald-500/50 rounded-xl p-5 text-center relative overflow-hidden shadow-[0_0_15px_rgba(52,211,153,0.15)]";
+                varianceBar.className = "absolute top-0 left-0 w-full h-1 bg-emerald-400";
+                varianceEl.className = "text-4xl font-extrabold text-emerald-400 tracking-tight drop-shadow-[0_0_8px_rgba(52,211,153,0.5)]";
+                
+                statusBox.className = "mt-2 p-3 rounded-lg border border-emerald-500/30 bg-emerald-500/10 flex items-start gap-2 text-xs leading-relaxed text-emerald-300";
+                statusBox.innerHTML = `<span class="font-bold text-base mt-[-2px]">✓</span><span>完璧です！在庫と現金が1円の狂いもなく一致しました。お疲れ様でした。</span>`;
+            } else if (variance < 0) {
+                // Shortage (마이너스)
+                varianceBox.className = "bg-red-900/20 border border-red-500/50 rounded-xl p-5 text-center relative overflow-hidden shadow-[0_0_15px_rgba(248,113,113,0.15)]";
+                varianceBar.className = "absolute top-0 left-0 w-full h-1 bg-red-500";
+                varianceEl.className = "text-4xl font-extrabold text-red-500 tracking-tight drop-shadow-[0_0_8px_rgba(248,113,113,0.5)]";
+                
+                statusBox.className = "mt-2 p-3 rounded-lg border border-red-500/30 bg-red-500/10 flex items-start gap-2 text-xs leading-relaxed text-red-300";
+                statusBox.innerHTML = `<span class="font-bold text-base mt-[-2px]">⚠</span><span>現金が足りません（マイナス違算）。お釣りを多く渡したか、計算ミスの可能性があります。</span>`;
+            } else {
+                // Overage (플러스)
+                varianceBox.className = "bg-amber-900/20 border border-amber-500/50 rounded-xl p-5 text-center relative overflow-hidden shadow-[0_0_15px_rgba(251,191,36,0.15)]";
+                varianceBar.className = "absolute top-0 left-0 w-full h-1 bg-amber-400";
+                varianceEl.className = "text-4xl font-extrabold text-amber-400 tracking-tight drop-shadow-[0_0_8px_rgba(251,191,36,0.5)]";
+                
+                statusBox.className = "mt-2 p-3 rounded-lg border border-amber-500/30 bg-amber-500/10 flex items-start gap-2 text-xs leading-relaxed text-amber-300";
+                statusBox.innerHTML = `<span class="font-bold text-base mt-[-2px]">!</span><span>現金が多すぎます（プラス違算）。お釣りを少なく渡してしまった可能性があります。</span>`;
+            }
+
+            const resultSection = document.getElementById('resultSection');
+            resultSection.classList.remove('hidden');
+            
+            setTimeout(() => {
+                resultSection.scrollIntoView({ behavior: 'smooth', block: 'end' });
+            }, 100);
+        }
+    </script>
+</body>
+</html>

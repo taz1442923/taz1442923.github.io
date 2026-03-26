@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>即売会1秒レジ - System UI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        glass: 'rgba(255, 255, 255, 0.1)',
+                        glassHover: 'rgba(255, 255, 255, 0.2)',
+                        glassBorder: 'rgba(255, 255, 255, 0.2)',
+                        accent: '#06b6d4', 
+                        success: '#34d399', 
+                        danger: '#f87171', 
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { -webkit-tap-highlight-color: transparent; user-select: none; touch-action: manipulation; }
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+            color: #f8fafc;
+        }
+        .glass-panel {
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glassBorder);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        }
+        .btn-active:active { transform: scale(0.95); background: var(--glassHover); }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="font-sans antialiased h-[100dvh] w-screen overflow-hidden flex flex-col md:flex-row">
+
+    <main class="flex-1 flex flex-col w-full md:w-3/5 lg:w-2/3 p-4 md:p-6 overflow-y-auto no-scrollbar pb-6">
+        <header class="flex justify-between items-center mb-6 shrink-0">
+            <h1 class="font-bold text-xl tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500 uppercase">
+                System <span class="text-white">Call</span>
+            </h1>
+            <div class="flex gap-3">
+                <button onclick="openSettings()" class="glass-panel px-3 py-1.5 rounded-lg btn-active text-sm flex items-center gap-1 border border-cyan-500/30 text-cyan-100">
+                    <span>設定</span>
+                </button>
+            </div>
+        </header>
+
+        <h2 class="text-sm font-semibold text-cyan-200 mb-3 tracking-wider pl-1 opacity-80">TARGET ITEMS</h2>
+        
+        <div id="itemGrid" class="grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
+            </div>
+    </main>
+
+    <aside class="glass-panel border-t md:border-t-0 md:border-l border-white/20 flex flex-col w-full md:w-2/5 lg:w-1/3 h-auto md:h-full shrink-0 z-10 shadow-[0_-10px_40px_rgba(0,0,0,0.5)] md:shadow-2xl">
+        
+        <div class="p-4 md:p-6 flex flex-col gap-3 md:gap-4 bg-black/20 shrink-0">
+            <div class="flex justify-between items-end border-b border-white/10 pb-2">
+                <span class="text-xs font-bold tracking-widest text-gray-400">TOTAL</span>
+                <div class="text-2xl md:text-3xl font-bold tracking-tight text-white"><span id="displayTotal">0</span> <span class="text-base font-normal opacity-50">円</span></div>
+            </div>
+            <div class="flex justify-between items-end border-b border-white/10 pb-2">
+                <span class="text-xs font-bold tracking-widest text-cyan-400">RECEIVED</span>
+                <div class="text-xl md:text-2xl font-bold tracking-tight text-cyan-300"><span id="displayReceived">0</span> <span class="text-base font-normal opacity-50">円</span></div>
+            </div>
+            <div class="flex justify-between items-end pt-1">
+                <span class="text-sm font-bold tracking-widest text-gray-300">CHANGE</span>
+                <div id="changeWrapper" class="text-4xl md:text-5xl font-extrabold text-success transition-colors duration-300 drop-shadow-[0_0_10px_rgba(52,211,153,0.5)]">
+                    <span id="displayChange">0</span> <span class="text-lg md:text-xl font-bold opacity-60">円</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="p-4 md:p-6 flex flex-col gap-3 shrink-0 md:justify-end md:flex-1 md:overflow-y-auto no-scrollbar pb-safe">
+            
+            <div class="grid grid-cols-4 gap-2">
+                <button onclick="addReceived(1000)" class="glass-panel text-white font-bold py-3 md:py-4 rounded-xl btn-active text-base md:text-lg border-white/10 hover:border-cyan-400/50 hover:bg-white/20 transition-all">+1千</button>
+                <button onclick="addReceived(5000)" class="glass-panel text-white font-bold py-3 md:py-4 rounded-xl btn-active text-base md:text-lg border-white/10 hover:border-cyan-400/50 hover:bg-white/20 transition-all">+5千</button>
+                <button onclick="addReceived(10000)" class="glass-panel text-white font-bold py-3 md:py-4 rounded-xl btn-active text-base md:text-lg border-white/10 hover:border-cyan-400/50 hover:bg-white/20 transition-all">+1万</button>
+                <button onclick="setExact()" class="bg-cyan-600/80 backdrop-blur-md border border-cyan-400 text-white font-bold py-3 md:py-4 rounded-xl btn-active text-xs md:text-sm shadow-[0_0_15px_rgba(6,182,212,0.4)]">丁度</button>
+            </div>
+            
+            <div class="grid grid-cols-3 gap-2">
+                <button onclick="addReceived(500)" class="glass-panel text-gray-200 font-bold py-3 md:py-4 rounded-xl btn-active text-sm">+500円</button>
+                <button onclick="addReceived(100)" class="glass-panel text-gray-200 font-bold py-3 md:py-4 rounded-xl btn-active text-sm">+100円</button>
+                <button onclick="clearReceived()" class="glass-panel text-gray-300 font-bold py-3 md:py-4 rounded-xl btn-active text-sm border-white/10 bg-black/20">預かり訂正</button>
+            </div>
+
+            <button onclick="resetAll()" class="w-full mt-1 bg-red-500/20 border border-red-500/50 text-red-200 font-bold py-3 md:py-4 rounded-xl btn-active tracking-widest text-sm hover:bg-red-500/40 transition-all">
+                ALL CLEAR (リセット)
+            </button>
+        </div>
+    </aside>
+
+    <div id="settingsModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 transition-opacity">
+        <div class="glass-panel bg-[#1e1b4b]/80 border border-cyan-500/30 rounded-2xl w-full max-w-sm flex flex-col max-h-[90vh] shadow-[0_0_30px_rgba(6,182,212,0.2)]">
+            <div class="p-4 border-b border-white/10 flex justify-between items-center shrink-0">
+                <h3 class="font-bold text-cyan-100 tracking-wider">SYSTEM SETTINGS</h3>
+                <button onclick="closeSettings()" class="text-gray-400 hover:text-white font-bold text-2xl leading-none">&times;</button>
+            </div>
+            
+            <div class="p-4 overflow-y-auto flex-1 no-scrollbar">
+                <ul id="settingsItemList" class="space-y-2">
+                    </ul>
+            </div>
+
+            <div class="p-4 border-t border-white/10 shrink-0 bg-black/20 rounded-b-2xl">
+                <p class="text-xs font-bold tracking-widest text-cyan-400 mb-2">ADD NEW ITEM</p>
+                <div class="flex gap-2 mb-3">
+                    <input type="text" id="newItemName" placeholder="商品名" class="flex-1 bg-white/5 border border-white/20 rounded-lg px-3 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400">
+                    <input type="number" id="newItemPrice" placeholder="価格" inputmode="numeric" class="w-24 bg-white/5 border border-white/20 rounded-lg px-3 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400 text-right">
+                </div>
+                <button onclick="addNewItem()" class="w-full bg-cyan-600/80 hover:bg-cyan-500 border border-cyan-400 text-white font-bold py-3 rounded-lg btn-active tracking-widest text-sm transition-colors">追加する</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const defaultItems = [
+            { name: "新刊セット", price: 1000 },
+            { name: "既刊", price: 500 },
+            { name: "アクスタ", price: 800 }
+        ];
+
+        let items = JSON.parse(localStorage.getItem('doujin_items_v2')) || defaultItems;
+        let total = 0;
+        let received = 0;
+
+        function initItems() {
+            const grid = document.getElementById('itemGrid');
+            grid.innerHTML = ''; 
+            items.forEach(item => {
+                const btn = document.createElement('button');
+                btn.className = "glass-panel p-4 md:p-5 rounded-2xl btn-active flex flex-col justify-center items-start text-left hover:border-cyan-400/50 hover:bg-white/10 transition-all group";
+                btn.onclick = () => addItem(item.price);
+                btn.innerHTML = `
+                    <span class="text-xs md:text-sm font-semibold text-cyan-100/70 mb-1 truncate w-full group-hover:text-cyan-100 transition-colors">${item.name}</span>
+                    <span class="text-xl md:text-2xl font-extrabold text-white tracking-tight">${item.price.toLocaleString('ja-JP')} <span class="text-xs font-normal opacity-50">円</span></span>
+                `;
+                grid.appendChild(btn);
+            });
+        }
+
+        function addItem(price) { total += price; updateDisplay(); }
+        function addReceived(amount) { if (total > 0) { received += amount; updateDisplay(); } }
+        function setExact() { if (total > 0) { received = total; updateDisplay(); } }
+        function clearReceived() { received = 0; updateDisplay(); }
+        function resetAll() { total = 0; received = 0; updateDisplay(); }
+
+        function updateDisplay() {
+            document.getElementById('displayTotal').innerText = total.toLocaleString('ja-JP');
+            document.getElementById('displayReceived').innerText = received.toLocaleString('ja-JP');
+            const changeElement = document.getElementById('displayChange');
+            const changeWrapper = document.getElementById('changeWrapper');
+            let change = received - total;
+
+            if (total === 0) {
+                changeElement.innerText = "0";
+                changeWrapper.className = "text-4xl md:text-5xl font-extrabold text-white opacity-20";
+            } else if (received === 0) {
+                changeElement.innerText = "0";
+                changeWrapper.className = "text-4xl md:text-5xl font-extrabold text-white opacity-50";
+            } else if (change < 0) {
+                changeElement.innerText = "不足 " + Math.abs(change).toLocaleString('ja-JP');
+                changeWrapper.className = "text-3xl md:text-4xl font-extrabold text-danger drop-shadow-[0_0_10px_rgba(248,113,113,0.5)]";
+            } else {
+                changeElement.innerText = change.toLocaleString('ja-JP');
+                changeWrapper.className = "text-4xl md:text-5xl font-extrabold text-success drop-shadow-[0_0_15px_rgba(52,211,153,0.6)]";
+            }
+        }
+
+        function openSettings() { document.getElementById('settingsModal').classList.remove('hidden'); renderSettingsList(); }
+        function closeSettings() { document.getElementById('settingsModal').classList.add('hidden'); }
+
+        function renderSettingsList() {
+            const list = document.getElementById('settingsItemList');
+            list.innerHTML = '';
+            if(items.length === 0) {
+                list.innerHTML = '<li class="text-center text-white/50 text-sm py-4">NO ITEMS</li>';
+                return;
+            }
+            items.forEach((item, index) => {
+                const li = document.createElement('li');
+                li.className = "flex justify-between items-center bg-white/5 p-3 rounded-lg border border-white/10";
+                li.innerHTML = `
+                    <div class="flex-1 truncate mr-2 text-white">
+                        <span class="block text-sm font-bold truncate">${item.name}</span>
+                        <span class="block text-xs text-cyan-200/70">${item.price.toLocaleString('ja-JP')} 円</span>
+                    </div>
+                    <button onclick="deleteItem(${index})" class="text-red-400 hover:text-red-300 px-2 py-1 text-xs font-bold transition-colors border border-red-500/30 rounded bg-red-500/10">DELETE</button>
+                `;
+                list.appendChild(li);
+            });
+        }
+
+        function addNewItem() {
+            const nameInput = document.getElementById('newItemName');
+            const priceInput = document.getElementById('newItemPrice');
+            const name = nameInput.value.trim();
+            const price = parseInt(priceInput.value, 10);
+            if (!name) { alert("商品名を入力してください。"); return; }
+            if (isNaN(price) || price < 0) { alert("正しい価格を入力してください。"); return; }
+            items.push({ name: name, price: price });
+            localStorage.setItem('doujin_items_v2', JSON.stringify(items));
+            nameInput.value = ''; priceInput.value = '';
+            renderSettingsList(); initItems();
+        }
+
+        function deleteItem(index) {
+            items.splice(index, 1);
+            localStorage.setItem('doujin_items_v2', JSON.stringify(items));
+            renderSettingsList(); initItems();
+        }
+
+        window.onload = initItems;
+    </script>
+</body>
+</html>

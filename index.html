@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>System Portal - Creator Tools</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        glass: 'rgba(255, 255, 255, 0.05)',
+                        glassHover: 'rgba(255, 255, 255, 0.15)',
+                        glassBorder: 'rgba(255, 255, 255, 0.15)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { -webkit-tap-highlight-color: transparent; }
+        body { background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%); color: #f8fafc; min-height: 100vh; }
+        .glass-panel { background: var(--glass); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid var(--glassBorder); box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3); }
+        .card-hover:hover { transform: translateY(-4px); border-color: rgba(6, 182, 212, 0.5); box-shadow: 0 10px 40px rgba(6, 182, 212, 0.2); }
+        /* 킬러 콘텐츠용 핫라이트 */
+        .hot-item { border-color: rgba(6, 182, 212, 0.4); box-shadow: 0 0 20px rgba(6, 182, 212, 0.15); }
+    </style>
+</head>
+<body class="font-sans antialiased flex flex-col">
+
+    <header class="w-full glass-panel border-b-0 border-white/10 py-5 px-6 sticky top-0 z-50">
+        <div class="max-w-5xl mx-auto flex justify-between items-center">
+            <div>
+                <h1 class="font-bold text-2xl tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500 uppercase">
+                    SYSTEM <span class="text-white">PORTAL</span>
+                </h1>
+                <p class="text-[10px] text-cyan-200/70 mt-1 tracking-widest uppercase">Creator & Event Utilities</p>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-5xl mx-auto w-full px-6 py-10">
+        
+        <div class="mb-4">
+            <h2 class="text-xs font-bold text-gray-400 tracking-widest border-b border-white/10 pb-2">>> OFFLINE EVENT (即売会・イベント用)</h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
+            
+            <a href="./event-pos/index.html" class="glass-panel rounded-2xl p-6 transition-all duration-300 card-hover hot-item group block relative overflow-hidden">
+                <div class="absolute top-0 right-0 bg-rose-500/20 text-rose-300 border-b border-l border-rose-500/30 text-[10px] font-bold px-3 py-1 rounded-bl-lg tracking-widest animate-pulse">🔥 HOT</div>
+                <div class="w-12 h-12 bg-cyan-500/20 border border-cyan-400/50 rounded-xl flex items-center justify-center mb-5 group-hover:bg-cyan-400/30 transition-colors"><span class="text-2xl">🛒</span></div>
+                <h3 class="text-lg font-bold text-white mb-2 tracking-wide group-hover:text-cyan-300">即売会1秒レジ</h3>
+                <p class="text-sm text-gray-400 line-clamp-2">オフライン即売会向けの超高速レジスター。暗算不要で瞬時にお釣りを計算します。</p>
+            </a>
+
+            <a href="./event-calc/index.html" class="glass-panel rounded-2xl p-6 transition-all duration-300 card-hover group block relative overflow-hidden">
+                <div class="absolute top-0 right-0 bg-blue-500/20 text-blue-300 border-b border-l border-blue-500/30 text-[10px] font-bold px-3 py-1 rounded-bl-lg tracking-widest">EVENT</div>
+                <div class="w-12 h-12 bg-white/5 border border-white/10 rounded-xl flex items-center justify-center mb-5 group-hover:bg-cyan-500/20 transition-colors"><span class="text-2xl">🧾</span></div>
+                <h3 class="text-lg font-bold text-white mb-2 tracking-wide group-hover:text-cyan-300">イベント終了・売上精算機</h3>
+                <p class="text-sm text-gray-400 line-clamp-2">残部と手持ち現金を入力するだけで、違算（誤差）がないか1秒でチェックします。</p>
+            </a>
+
+            <a href="./print-calc/index.html" class="glass-panel rounded-2xl p-6 transition-all duration-300 card-hover group block relative overflow-hidden">
+                <div class="absolute top-0 right-0 bg-purple-500/20 text-purple-300 border-b border-l border-purple-500/30 text-[10px] font-bold px-3 py-1 rounded-bl-lg tracking-widest">PRINT</div>
+                <div class="w-12 h-12 bg-white/5 border border-white/10 rounded-xl flex items-center justify-center mb-5 group-hover:bg-cyan-500/20 transition-colors"><span class="text-2xl">🖨️</span></div>
+                <h3 class="text-lg font-bold text-white mb-2 tracking-wide group-hover:text-cyan-300">印刷費シミュレーター</h3>
+                <p class="text-sm text-gray-400 line-clamp-2">印刷所の費用と頒布価格から、何部売れば赤字を回避できるか（損益分岐点）を割り出します。</p>
+            </a>
+        </div>
+
+        <div class="mb-4">
+            <h2 class="text-xs font-bold text-gray-400 tracking-widest border-b border-white/10 pb-2">>> DESK & FINANCE (在宅ワーク・経理用)</h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            
+            <a href="./deadline-pace/index.html" class="glass-panel rounded-2xl p-6 transition-all duration-300 card-hover group block relative overflow-hidden">
+                <div class="absolute top-0 right-0 bg-amber-500/20 text-amber-300 border-b border-l border-amber-500/30 text-[10px] font-bold px-3 py-1 rounded-bl-lg tracking-widest">DESK</div>
+                <div class="w-12 h-12 bg-white/5 border border-white/10 rounded-xl flex items-center justify-center mb-5 group-hover:bg-cyan-500/20 transition-colors"><span class="text-2xl">⏳</span></div>
+                <h3 class="text-lg font-bold text-white mb-2 tracking-wide group-hover:text-cyan-300">締切ペースメーカー</h3>
+                <p class="text-sm text-gray-400 line-clamp-2">総ページ数と締切日から、1日/1時間あたりの作業ノルマを算出し進行を管理します。</p>
+            </a>
+
+            <a href="./invoice-calc/index.html" class="glass-panel rounded-2xl p-6 transition-all duration-300 card-hover group block relative overflow-hidden">
+                <div class="absolute top-0 right-0 bg-emerald-500/20 text-emerald-300 border-b border-l border-emerald-500/30 text-[10px] font-bold px-3 py-1 rounded-bl-lg tracking-widest">FINANCE</div>
+                <div class="w-12 h-12 bg-white/5 border border-white/10 rounded-xl flex items-center justify-center mb-5 group-hover:bg-cyan-500/20 transition-colors"><span class="text-2xl">📊</span></div>
+                <h3 class="text-lg font-bold text-white mb-2 tracking-wide group-hover:text-cyan-300">手取り逆算 請求書計算機</h3>
+                <p class="text-sm text-gray-400 line-clamp-2">希望の手取り額から、消費税と源泉徴収を考慮した正確な請求金額を逆算します。</p>
+            </a>
+
+            <a href="./hourly-rate/index.html" class="glass-panel rounded-2xl p-6 transition-all duration-300 card-hover group block relative overflow-hidden">
+                <div class="absolute top-0 right-0 bg-emerald-500/20 text-emerald-300 border-b border-l border-emerald-500/30 text-[10px] font-bold px-3 py-1 rounded-bl-lg tracking-widest">FINANCE</div>
+                <div class="w-12 h-12 bg-white/5 border border-white/10 rounded-xl flex items-center justify-center mb-5 group-hover:bg-cyan-500/20 transition-colors"><span class="text-2xl">💼</span></div>
+                <h3 class="text-lg font-bold text-white mb-2 tracking-wide group-hover:text-cyan-300">適正時給シミュレーター</h3>
+                <p class="text-sm text-gray-400 line-clamp-2">目標月収と稼働日数から、あなたが設定すべき最低時給・日当を割り出します。</p>
+            </a>
+
+        </div>
+    </main>
+
+    <footer class="w-full glass-panel border-t-0 border-white/10 py-6 mt-auto">
+        <div class="max-w-5xl mx-auto px-6 text-center text-xs text-gray-500 tracking-widest">
+            <p>SYSTEM PORTAL &copy; 2026. ALL RIGHTS RESERVED.</p>
+        </div>
+    </footer>
+
+</body>
+</html>

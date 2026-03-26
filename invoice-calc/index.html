@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>手取り逆算 請求書計算機 - System UI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        glass: 'rgba(255, 255, 255, 0.05)',
+                        glassHover: 'rgba(255, 255, 255, 0.15)',
+                        glassActive: 'rgba(6, 182, 212, 0.2)', /* Cyan tint */
+                        accent: '#06b6d4',
+                        success: '#34d399',
+                        warning: '#fbbf24',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+            color: #f8fafc;
+            min-height: 100vh;
+        }
+        .glass-panel {
+            background: var(--glass);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        }
+        .btn-active:active { transform: scale(0.98); }
+        
+        /* Custom Radio Toggle Styling */
+        input[type="radio"]:checked + div {
+            background: var(--glassActive);
+            border-color: #06b6d4;
+            color: #22d3ee;
+            box-shadow: 0 0 15px rgba(6, 182, 212, 0.3);
+        }
+    </style>
+</head>
+<body class="font-sans antialiased flex flex-col items-center py-6 md:py-12 px-4">
+
+    <div class="w-full max-w-md flex flex-col gap-6">
+        
+        <header class="glass-panel rounded-2xl p-6 text-center relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-cyan-400 to-transparent"></div>
+            <h1 class="font-bold text-xl tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500 uppercase">
+                INVOICE <span class="text-white">REVERSE</span>
+            </h1>
+            <p class="text-[10px] text-cyan-200/70 mt-1 tracking-widest uppercase">手取り逆算 請求書計算機</p>
+        </header>
+
+        <main class="glass-panel rounded-2xl p-6 flex flex-col gap-6">
+            
+            <div>
+                <label class="block text-xs font-bold tracking-widest text-cyan-400 mb-2">>> TARGET AMOUNT (手取り希望額)</label>
+                <div class="relative">
+                    <input type="text" id="targetAmount" inputmode="numeric" placeholder="例: 300,000" 
+                        class="w-full bg-white/5 border border-white/20 rounded-xl px-4 py-3 text-2xl font-bold text-white text-right focus:outline-none focus:border-cyan-400 transition-colors placeholder-gray-600"
+                        oninput="formatNumber(this)">
+                    <span class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none pr-32">JPY</span>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold tracking-widest text-gray-400 mb-2">>> TAX RATE (消費税)</label>
+                <div class="flex gap-2">
+                    <label class="flex-1 relative cursor-pointer">
+                        <input type="radio" name="tax" value="0.1" class="peer sr-only" checked>
+                        <div class="text-center py-3 rounded-xl border border-white/10 bg-white/5 text-gray-400 font-bold transition-all text-sm tracking-wider">10%</div>
+                    </label>
+                    <label class="flex-1 relative cursor-pointer">
+                        <input type="radio" name="tax" value="0.08" class="peer sr-only">
+                        <div class="text-center py-3 rounded-xl border border-white/10 bg-white/5 text-gray-400 font-bold transition-all text-sm tracking-wider">8%</div>
+                    </label>
+                    <label class="flex-1 relative cursor-pointer">
+                        <input type="radio" name="tax" value="0" class="peer sr-only">
+                        <div class="text-center py-3 rounded-xl border border-white/10 bg-white/5 text-gray-400 font-bold transition-all text-sm tracking-wider">0%</div>
+                    </label>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold tracking-widest text-gray-400 mb-2">>> WITHHOLDING (源泉徴収)</label>
+                <div class="flex gap-2">
+                    <label class="flex-1 relative cursor-pointer">
+                        <input type="radio" name="withholding" value="true" class="peer sr-only" checked>
+                        <div class="text-center py-3 rounded-xl border border-white/10 bg-white/5 text-gray-400 font-bold transition-all text-sm tracking-wider">あり (ON)</div>
+                    </label>
+                    <label class="flex-1 relative cursor-pointer">
+                        <input type="radio" name="withholding" value="false" class="peer sr-only">
+                        <div class="text-center py-3 rounded-xl border border-white/10 bg-white/5 text-gray-400 font-bold transition-all text-sm tracking-wider">なし (OFF)</div>
+                    </label>
+                </div>
+            </div>
+
+            <div class="flex gap-2 mt-2">
+                <button onclick="calculate()" class="flex-1 bg-cyan-600/80 hover:bg-cyan-500 border border-cyan-400 text-white font-bold py-4 rounded-xl btn-active tracking-widest text-sm transition-colors shadow-[0_0_15px_rgba(6,182,212,0.4)]">
+                    EXECUTE (計算する)
+                </button>
+                <button onclick="resetForm()" class="px-6 bg-white/5 hover:bg-white/10 border border-white/20 text-gray-300 font-bold py-4 rounded-xl btn-active text-sm transition-colors">
+                    CLEAR
+                </button>
+            </div>
+        </main>
+
+        <section id="resultSection" class="hidden glass-panel rounded-2xl p-6 flex flex-col gap-4 border-cyan-500/30">
+            <h2 class="text-xs font-bold tracking-widest text-cyan-400 text-center mb-2">>> CALCULATION RESULT</h2>
+            
+            <div class="space-y-3 bg-black/20 p-4 rounded-xl border border-white/5">
+                <div class="flex justify-between items-center text-sm">
+                    <span class="text-gray-400 tracking-wider">本体価格</span>
+                    <span id="resBase" class="font-bold text-white">0 円</span>
+                </div>
+                <div class="flex justify-between items-center text-sm">
+                    <span class="text-gray-400 tracking-wider">消費税</span>
+                    <span id="resTax" class="font-bold text-white">0 円</span>
+                </div>
+                <div class="flex justify-between items-center text-sm" id="rowWithholding">
+                    <span class="text-gray-400 tracking-wider">源泉徴収額</span>
+                    <span id="resWithholding" class="font-bold text-red-400 drop-shadow-[0_0_5px_rgba(248,113,113,0.5)]">- 0 円</span>
+                </div>
+            </div>
+
+            <div class="bg-cyan-900/30 border border-cyan-500/50 rounded-xl p-5 text-center shadow-[0_0_20px_rgba(6,182,212,0.15)] mt-2">
+                <span class="block text-xs font-bold tracking-widest text-cyan-300 mb-2">請求書に記載する合計金額</span>
+                <div class="flex items-baseline justify-center gap-1">
+                    <span id="resTotal" class="text-4xl font-extrabold text-white tracking-tight drop-shadow-[0_0_10px_rgba(255,255,255,0.3)]">0</span>
+                    <span class="text-lg font-bold text-cyan-100/70">円</span>
+                </div>
+            </div>
+
+            <div id="verifyBox" class="mt-2 p-3 rounded-lg border flex items-start gap-2 text-xs leading-relaxed">
+                <span id="verifyIcon" class="font-bold text-base mt-[-2px]"></span>
+                <span id="verifyMsg" class="font-medium tracking-wide"></span>
+            </div>
+        </section>
+
+        <div class="text-center">
+            <a href="../index.html" class="text-xs text-cyan-400/50 hover:text-cyan-400 tracking-widest transition-colors font-bold"><< BACK TO PORTAL</a>
+        </div>
+    </div>
+
+    <script>
+        function formatNumber(input) {
+            let value = input.value.replace(/[^0-9]/g, '');
+            if (value === '') {
+                input.value = '';
+                return;
+            }
+            input.value = parseInt(value, 10).toLocaleString('ja-JP');
+        }
+
+        function resetForm() {
+            document.getElementById('targetAmount').value = '';
+            document.querySelectorAll('input[name="tax"]')[0].checked = true;
+            document.querySelectorAll('input[name="withholding"]')[0].checked = true;
+            document.getElementById('resultSection').classList.add('hidden');
+        }
+
+        function calculate() {
+            const amountStr = document.getElementById('targetAmount').value.replace(/,/g, '');
+            const N = parseInt(amountStr, 10);
+
+            if (isNaN(N) || N <= 0) {
+                alert('ERROR: 正しい金額を入力してください。');
+                return;
+            }
+
+            const T = parseFloat(document.querySelector('input[name="tax"]:checked').value);
+            const W = document.querySelector('input[name="withholding"]:checked').value === 'true';
+
+            let X = 0;
+            let withholdingTax = 0;
+
+            if (!W) {
+                X = N / (1 + T);
+            } else {
+                const limitN = 1000000 * (1 + T - 0.1021);
+                if (N <= limitN) {
+                    X = N / (1 + T - 0.1021);
+                    withholdingTax = X * 0.1021;
+                } else {
+                    X = (N - 102100) / (1 + T - 0.2042);
+                    withholdingTax = ((X - 1000000) * 0.2042) + 102100;
+                }
+            }
+
+            const finalBase = Math.floor(X);
+            const finalTax = Math.floor(X * T);
+            const finalWithholding = Math.floor(withholdingTax);
+            const finalTotal = finalBase + finalTax;
+            
+            // 검증 (오차 확인)
+            const actualHandover = finalTotal - finalWithholding;
+            const diff = Math.abs(actualHandover - N);
+
+            document.getElementById('resBase').innerText = finalBase.toLocaleString('ja-JP') + ' 円';
+            document.getElementById('resTax').innerText = finalTax.toLocaleString('ja-JP') + ' 円';
+            document.getElementById('resWithholding').innerText = '- ' + finalWithholding.toLocaleString('ja-JP') + ' 円';
+            document.getElementById('resTotal').innerText = finalTotal.toLocaleString('ja-JP');
+            
+            document.getElementById('rowWithholding').style.display = W ? 'flex' : 'none';
+
+            // 검증 박스 UI 처리
+            const vBox = document.getElementById('verifyBox');
+            const vIcon = document.getElementById('verifyIcon');
+            const vMsg = document.getElementById('verifyMsg');
+
+            if (diff <= 1) {
+                vBox.className = "mt-2 p-3 rounded-lg border border-emerald-500/30 bg-emerald-500/10 flex items-start gap-2 text-xs leading-relaxed text-emerald-300";
+                vIcon.innerText = "✓";
+                vMsg.innerText = `手取り額が ${N.toLocaleString('ja-JP')} 円になることを確認しました。(誤差 ${diff} 円)`;
+            } else {
+                vBox.className = "mt-2 p-3 rounded-lg border border-amber-500/30 bg-amber-500/10 flex items-start gap-2 text-xs leading-relaxed text-amber-300";
+                vIcon.innerText = "⚠";
+                vMsg.innerText = `端数処理により ${diff} 円の誤差が発生しています。`;
+            }
+
+            const resultSection = document.getElementById('resultSection');
+            resultSection.classList.remove('hidden');
+            
+            setTimeout(() => {
+                resultSection.scrollIntoView({ behavior: 'smooth', block: 'end' });
+            }, 100);
+        }
+    </script>
+</body>
+</html>

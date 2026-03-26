@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>適正時給シミュレーター - System UI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        glass: 'rgba(255, 255, 255, 0.05)',
+                        glassHover: 'rgba(255, 255, 255, 0.15)',
+                        glassActive: 'rgba(6, 182, 212, 0.2)',
+                        accent: '#06b6d4',
+                        success: '#34d399',
+                        warning: '#fbbf24',
+                        danger: '#f87171',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+            color: #f8fafc;
+            min-height: 100vh;
+        }
+        .glass-panel {
+            background: var(--glass);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        }
+        .btn-active:active { transform: scale(0.98); }
+        
+        input[type="radio"]:checked + div {
+            background: var(--glassActive);
+            border-color: #06b6d4;
+            color: #22d3ee;
+            box-shadow: 0 0 15px rgba(6, 182, 212, 0.3);
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="font-sans antialiased flex flex-col items-center py-6 md:py-12 px-4 overflow-y-auto no-scrollbar">
+
+    <div class="w-full max-w-md flex flex-col gap-6">
+        
+        <header class="glass-panel rounded-2xl p-6 text-center relative overflow-hidden shrink-0">
+            <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-cyan-400 to-transparent"></div>
+            <h1 class="font-bold text-xl tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500 uppercase">
+                HOURLY <span class="text-white">RATE</span>
+            </h1>
+            <p class="text-[10px] text-cyan-200/70 mt-1 tracking-widest uppercase">適正時給シミュレーター</p>
+        </header>
+
+        <main class="glass-panel rounded-2xl p-6 flex flex-col gap-6 shrink-0">
+            
+            <div>
+                <label class="block text-xs font-bold tracking-widest text-cyan-400 mb-2">>> TARGET NET INCOME (目標の月間手取り)</label>
+                <div class="relative">
+                    <input type="text" id="targetAmount" inputmode="numeric" placeholder="例: 300,000" 
+                        class="w-full bg-white/5 border border-white/20 rounded-xl px-4 py-3 text-2xl font-bold text-white text-right focus:outline-none focus:border-cyan-400 transition-colors placeholder-gray-600"
+                        oninput="formatNumber(this)">
+                    <span class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none pr-32">JPY</span>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold tracking-widest text-gray-400 mb-2 flex justify-between">
+                    <span>>> TAX & EXPENSES (税金・経費の割合)</span>
+                </label>
+                <div class="flex gap-2">
+                    <label class="flex-1 relative cursor-pointer">
+                        <input type="radio" name="expense" value="0.2" class="peer sr-only">
+                        <div class="text-center py-2 rounded-xl border border-white/10 bg-white/5 text-gray-400 font-bold transition-all text-xs tracking-wider flex flex-col">
+                            <span class="text-sm">20%</span><span class="font-normal opacity-60 text-[10px]">少なめ</span>
+                        </div>
+                    </label>
+                    <label class="flex-1 relative cursor-pointer">
+                        <input type="radio" name="expense" value="0.3" class="peer sr-only" checked>
+                        <div class="text-center py-2 rounded-xl border border-white/10 bg-white/5 text-gray-400 font-bold transition-all text-xs tracking-wider flex flex-col">
+                            <span class="text-sm">30%</span><span class="font-normal opacity-60 text-[10px]">標準</span>
+                        </div>
+                    </label>
+                    <label class="flex-1 relative cursor-pointer">
+                        <input type="radio" name="expense" value="0.4" class="peer sr-only">
+                        <div class="text-center py-2 rounded-xl border border-white/10 bg-white/5 text-gray-400 font-bold transition-all text-xs tracking-wider flex flex-col">
+                            <span class="text-sm">40%</span><span class="font-normal opacity-60 text-[10px]">多め</span>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold tracking-widest text-gray-400 mb-2">>> WORK DAYS (稼働日数)</label>
+                    <div class="relative">
+                        <input type="number" id="workDays" value="20" min="1" max="31"
+                            class="w-full bg-white/5 border border-white/20 rounded-xl px-4 py-3 text-xl font-bold text-white text-center focus:outline-none focus:border-cyan-400 transition-colors">
+                        <span class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 text-xs pointer-events-none">日/月</span>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold tracking-widest text-gray-400 mb-2">>> WORK HOURS (稼働時間)</label>
+                    <div class="relative">
+                        <input type="number" id="workHours" value="8" min="1" max="24"
+                            class="w-full bg-white/5 border border-white/20 rounded-xl px-4 py-3 text-xl font-bold text-white text-center focus:outline-none focus:border-cyan-400 transition-colors">
+                        <span class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 text-xs pointer-events-none">時間/日</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex gap-2 mt-2">
+                <button onclick="calculate()" class="flex-1 bg-cyan-600/80 hover:bg-cyan-500 border border-cyan-400 text-white font-bold py-4 rounded-xl btn-active tracking-widest text-sm transition-colors shadow-[0_0_15px_rgba(6,182,212,0.4)]">
+                    EXECUTE (計算する)
+                </button>
+            </div>
+        </main>
+
+        <section id="resultSection" class="hidden glass-panel rounded-2xl p-6 flex flex-col gap-4 border-cyan-500/30 shrink-0 mb-8">
+            <h2 class="text-xs font-bold tracking-widest text-cyan-400 text-center mb-2">>> REQUIRED RATE</h2>
+            
+            <div class="space-y-3 bg-black/20 p-4 rounded-xl border border-white/5">
+                <div class="flex justify-between items-center text-sm">
+                    <span class="text-gray-400 tracking-wider">必要月商 (売上目標)</span>
+                    <span id="resGross" class="font-bold text-white">0 円</span>
+                </div>
+                <div class="flex justify-between items-center text-sm">
+                    <span class="text-gray-400 tracking-wider">月間総労働時間</span>
+                    <span id="resTotalHours" class="font-bold text-white">0 時間</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 mt-1">
+                <div class="bg-white/5 border border-white/10 rounded-xl p-4 text-center">
+                    <span class="block text-[10px] font-bold tracking-widest text-gray-400 mb-1">適正 日当 (DAILY)</span>
+                    <span id="resDaily" class="text-2xl font-bold text-white">0</span>
+                    <span class="text-xs text-gray-500 ml-1">円</span>
+                </div>
+                <div class="bg-white/5 border border-white/10 rounded-xl p-4 text-center relative overflow-hidden border-cyan-500/30 shadow-[0_0_15px_rgba(6,182,212,0.1)]">
+                    <div class="absolute top-0 left-0 w-full h-0.5 bg-cyan-400"></div>
+                    <span class="block text-[10px] font-bold tracking-widest text-cyan-300 mb-1">適正 時給 (HOURLY)</span>
+                    <span id="resHourly" class="text-2xl font-bold text-white">0</span>
+                    <span class="text-xs text-cyan-500 ml-1">円</span>
+                </div>
+            </div>
+
+            <div class="mt-2 p-3 rounded-lg border border-rose-500/30 bg-rose-500/10 flex items-start gap-2 text-xs leading-relaxed text-rose-300">
+                <span class="font-bold text-base mt-[-2px]">⚠</span>
+                <span>フリーランスは「事務・営業・学習」など請求できない時間が発生します。実際の案件見積もり時は、<strong>上記時給の1.2倍〜1.5倍</strong>を目安に設定してください。</span>
+            </div>
+        </section>
+
+        <div class="text-center pb-8 shrink-0">
+            <a href="../index.html" class="text-xs text-cyan-400/50 hover:text-cyan-400 tracking-widest transition-colors font-bold"><< BACK TO PORTAL</a>
+        </div>
+    </div>
+
+    <script>
+        function formatNumber(input) {
+            let value = input.value.replace(/[^0-9]/g, '');
+            if (value === '') {
+                input.value = '';
+                return;
+            }
+            input.value = parseInt(value, 10).toLocaleString('ja-JP');
+        }
+
+        function calculate() {
+            const amountStr = document.getElementById('targetAmount').value.replace(/,/g, '');
+            const targetNet = parseInt(amountStr, 10);
+            const workDays = parseInt(document.getElementById('workDays').value, 10);
+            const workHours = parseInt(document.getElementById('workHours').value, 10);
+
+            if (isNaN(targetNet) || targetNet <= 0) {
+                alert('ERROR: 目標の手取り額を入力してください。');
+                return;
+            }
+            if (isNaN(workDays) || workDays <= 0 || workDays > 31 || isNaN(workHours) || workHours <= 0 || workHours > 24) {
+                alert('ERROR: 正しい稼働日数と時間を入力してください。');
+                return;
+            }
+
+            const expenseRate = parseFloat(document.querySelector('input[name="expense"]:checked').value);
+
+            // 計算ロジック
+            // 目標月商 = 目標手取り / (1 - 経費率)
+            const requiredGross = Math.floor(targetNet / (1 - expenseRate));
+            
+            // 総労働時間 = 日数 × 時間
+            const totalHours = workDays * workHours;
+            
+            // 日当と時給
+            const dailyRate = Math.floor(requiredGross / workDays);
+            const hourlyRate = Math.floor(requiredGross / totalHours);
+
+            // 画面更新
+            document.getElementById('resGross').innerText = requiredGross.toLocaleString('ja-JP') + ' 円';
+            document.getElementById('resTotalHours').innerText = totalHours + ' 時間';
+            document.getElementById('resDaily').innerText = dailyRate.toLocaleString('ja-JP');
+            document.getElementById('resHourly').innerText = hourlyRate.toLocaleString('ja-JP');
+
+            const resultSection = document.getElementById('resultSection');
+            resultSection.classList.remove('hidden');
+            
+            setTimeout(() => {
+                resultSection.scrollIntoView({ behavior: 'smooth', block: 'end' });
+            }, 100);
+        }
+    </script>
+</body>
+</html>
